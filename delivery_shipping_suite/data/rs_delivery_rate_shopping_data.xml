@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="profile_standard" model="delivery.rate.shop.profile">
+        <field name="name">Standard Parcels</field>
+        <field name="selection_rule">cheapest</field>
+        <field name="customer_price_mode">markup</field>
+        <field name="markup_percent">10</field>
+    </record>
+</odoo>

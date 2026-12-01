@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_shipping_billing" model="ir.ui.view">
+        <field name="name">res.partner.form.shipping.billing</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Shipping Billing" name="shipping_billing">
+                    <group>
+                        <group>
+                            <field name="shipping_payer" widget="radio"/>
+                            <field name="shipping_third_party_id" invisible="shipping_payer != 'third_party'"/>
+                        </group>
+                    </group>
+                    <field name="shipping_billing_account_ids">
+                        <list editable="bottom">
+                            <field name="carrier_name"/>
+                            <field name="account_number"/>
+                            <field name="postal_code"/>
+                            <field name="country_id"/>
+                            <field name="carrier_ids" widget="many2many_tags"/>
+                            <field name="is_default"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

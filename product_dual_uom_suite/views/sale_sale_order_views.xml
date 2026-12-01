@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_dim" model="ir.ui.view">
+        <field name="name">sale.order.form.dimensional</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="dim_show_columns" invisible="1"/>
+            </field>
+            <xpath expr="//field[@name='order_line']/list//column[@name='sol_qty']" position="after">
+                <field name="dim_mode" column_invisible="1"/>
+                <field name="dim_shape" column_invisible="1"/>
+                <field name="dim_cut_length" optional="show" column_invisible="not parent.dim_show_columns" invisible="dim_mode != 'dimensional'"/>
+                <field name="dim_cut_width" optional="show" column_invisible="not parent.dim_show_columns" invisible="dim_mode != 'dimensional' or dim_shape == 'bar'"/>
+                <field name="dim_cut_pieces" optional="show" column_invisible="not parent.dim_show_columns" invisible="dim_mode != 'dimensional'"/>
+                <field name="dim_secondary_qty" optional="show" invisible="dim_mode == 'none'"
+                       column_invisible="not parent.dim_show_columns"/>
+                <field name="dim_secondary_uom_id" optional="show" invisible="dim_mode == 'none'"
+                       column_invisible="not parent.dim_show_columns"/>
+                <field name="dim_fitting_lot_ids" column_invisible="1"/>
+                <field name="dim_reserved_lot_id" optional="show" column_invisible="not parent.dim_show_columns" invisible="dim_mode != 'dimensional'"
+                       context="{'dim_show_size': True}" options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//column[@name='price_unit']" position="after">
+                <field name="dim_secondary_price" optional="show" invisible="dim_mode == 'none'"
+                       column_invisible="not parent.dim_show_columns"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_cutting_order_user,cutting order user,stock.cutting.order,stock.group_stock_user,crud,
+access_cutting_line_user,cutting line user,stock.cutting.line,stock.group_stock_user,crud,
+access_cutting_output_user,cutting output user,stock.cutting.output,stock.group_stock_user,crud,

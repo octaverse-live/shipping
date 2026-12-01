@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_insurance" model="ir.ui.view">
+        <field name="name">sale.order.form.insurance</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='sale_shipping']" position="inside">
+                <field name="insurance_policy_id" options="{'no_create': True}"/>
+                <field name="insure_shipment" invisible="not insurance_policy_id"/>
+                <field name="insurance_value" invisible="not insurance_policy_id"/>
+                <label for="insurance_premium" invisible="not insurance_policy_id"/>
+                <div class="o_row" invisible="not insurance_policy_id">
+                    <field name="insurance_premium"/>
+                    <button name="action_add_insurance_line" type="object" string="Add to order"
+                            class="btn-link" invisible="not insurance_premium or insurance_line_present or state == 'cancel'"/>
+                    <field name="insurance_line_present" invisible="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

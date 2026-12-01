@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="location_cutting" model="stock.location">
+        <field name="name">Cutting</field>
+        <field name="usage">production</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_stock_cutting_order" model="ir.sequence">
+        <field name="name">Cutting Order</field>
+        <field name="code">stock.cutting.order</field>
+        <field name="prefix">CUT/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

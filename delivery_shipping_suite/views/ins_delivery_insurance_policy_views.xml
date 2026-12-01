@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_delivery_insurance_policy_form" model="ir.ui.view">
+        <field name="name">delivery.insurance.policy.form</field>
+        <field name="model">delivery.insurance.policy</field>
+        <field name="arch" type="xml">
+            <form string="Insurance Policy">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Carrier declared value"/></h1>
+                    </div>
+                    <group>
+                        <group string="Insurer">
+                            <field name="provider_type" widget="radio"/>
+                            <field name="provider_id" invisible="provider_type != 'third_party'"/>
+                            <field name="carrier_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Coverage">
+                            <field name="value_basis" widget="radio"/>
+                            <field name="max_insured_value"/>
+                            <field name="auto_insure_over"/>
+                            <field name="excluded_categ_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Premium">
+                            <field name="rate_type" widget="radio"/>
+                            <field name="rate_percent" invisible="rate_type != 'percent'"/>
+                            <field name="minimum_premium"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                        <group string="Customer">
+                            <field name="charge_customer"/>
+                            <field name="product_id" invisible="not charge_customer"
+                                   required="charge_customer"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="rate_line_ids" invisible="rate_type != 'table'">
+                        <list editable="bottom">
+                            <field name="value_from"/>
+                            <field name="value_to"/>
+                            <field name="premium"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_delivery_insurance_policy_list" model="ir.ui.view">
+        <field name="name">delivery.insurance.policy.list</field>
+        <field name="model">delivery.insurance.policy</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="provider_type"/>
+                <field name="rate_type"/>
+                <field name="auto_insure_over"/>
+                <field name="charge_customer"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_delivery_insurance_policy" model="ir.actions.act_window">
+        <field name="name">Insurance Policies</field>
+        <field name="res_model">delivery.insurance.policy</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_delivery_insurance_policy" action="action_delivery_insurance_policy"
+              parent="stock.menu_delivery" sequence="8" groups="stock.group_stock_manager"/>
+
+    <record id="view_company_form_insurance" model="ir.ui.view">
+        <field name="name">res.company.form.insurance</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Shipping" name="insurance">
+                    <group><field name="insurance_policy_id"/></group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

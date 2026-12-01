@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_delivery_rate_shop_profile_form" model="ir.ui.view">
+        <field name="name">delivery.rate.shop.profile.form</field>
+        <field name="model">delivery.rate.shop.profile</field>
+        <field name="arch" type="xml">
+            <form string="Rate Shopping Profile">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Standard parcels"/></h1>
+                    </div>
+                    <group>
+                        <group string="How to choose">
+                            <field name="selection_rule" widget="radio"/>
+                            <field name="value_day_cost" invisible="selection_rule != 'best_value'"/>
+                            <field name="max_transit_days"/>
+                            <field name="default_transit_days"/>
+                            <field name="auto_select_on_ship"/>
+                            <field name="quote_validity_hours"/>
+                        </group>
+                        <group string="What the customer pays">
+                            <field name="customer_price_mode" widget="radio"/>
+                            <field name="markup_percent" invisible="customer_price_mode != 'markup'"/>
+                            <field name="markup_fixed" invisible="customer_price_mode != 'markup'"/>
+                            <field name="flat_amount" invisible="customer_price_mode != 'flat'"/>
+                            <field name="free_over_amount"/>
+                            <field name="round_up_to"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Carriers" name="carriers">
+                            <field name="carrier_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="delivery_type"/>
+                                    <field name="rs_transit_days"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Preferences" name="preferences">
+                            <group>
+                                <field name="preferred_carrier_ids" widget="many2many_tags"/>
+                                <field name="excluded_services"/>
+                                <field name="company_id" groups="base.group_multi_company"/>
+                                <field name="active" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_delivery_rate_shop_profile_list" model="ir.ui.view">
+        <field name="name">delivery.rate.shop.profile.list</field>
+        <field name="model">delivery.rate.shop.profile</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="selection_rule"/>
+                <field name="customer_price_mode"/>
+                <field name="carrier_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_delivery_rate_shop_profile" model="ir.actions.act_window">
+        <field name="name">Rate Shopping Profiles</field>
+        <field name="res_model">delivery.rate.shop.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a rate shopping profile</p>
+            <p>A profile lists the carriers to compare, how to pick the best rate and what the customer pays.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_delivery_rate_shop_profile" action="action_delivery_rate_shop_profile"
+              parent="stock.menu_delivery" sequence="5" groups="stock.group_stock_manager"/>
+    <menuitem id="menu_delivery_rate_quote" action="action_delivery_rate_quote"
+              parent="stock.menu_delivery" sequence="6"/>
+</odoo>

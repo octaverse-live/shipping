@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_rs" model="ir.ui.view">
+        <field name="name">stock.picking.form.rate.shopping</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            <field name="carrier_id" position="after">
+                <field name="rs_can_shop" invisible="1"/>
+                <field name="rs_profile_id" options="{'no_create': True}"
+                       readonly="state in ('done', 'cancel')"/>
+                <field name="rs_selected_quote_id" invisible="not rs_selected_quote_id"/>
+            </field>
+            <xpath expr="/form/header" position="inside">
+                <button name="action_rs_shop" type="object" string="Shop Rates"
+                        invisible="not rs_can_shop" data-hotkey="shift+r"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Shipping Rates" name="rs_rates" invisible="not rs_quote_ids">
+                    <field name="rs_quote_ids" readonly="1">
+                        <list decoration-success="is_selected" decoration-muted="state != 'valid'">
+                            <field name="carrier_id"/>
+                            <field name="service_name"/>
+                            <field name="cost" widget="monetary"/>
+                            <field name="transit_days" string="Days"/>
+                            <field name="delivery_date"/>
+                            <field name="state"/>
+                            <field name="is_recommended"/>
+                            <field name="is_selected"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_picking_rs_pick_best" model="ir.actions.server">
+        <field name="name">Shop Rates and Pick Best</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_rs_shop_and_pick_best()</field>
+    </record>
+</odoo>

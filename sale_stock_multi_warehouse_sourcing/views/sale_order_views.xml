@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_mws" model="ir.ui.view">
+        <field name="name">sale.order.form.mws</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list//column[@name='sol_qty']" position="after">
+                <field name="mws_sourcing_summary" optional="show" width="150px"
+                       column_invisible="not parent.mws_allow_split"/>
+                <button name="action_mws_open_sourcing" type="object" icon="fa-sitemap"
+                        title="Split across warehouses"
+                        column_invisible="not parent.mws_allow_split"
+                        invisible="display_type or not product_id"/>
+            </xpath>
+            <page name="order_lines" position="after">
+                <page string="Shipments" name="mws_shipments" invisible="not mws_feature_enabled">
+                    <group>
+                        <group>
+                            <field name="mws_feature_enabled" invisible="1"/>
+                            <field name="mws_allow_split" readonly="state == 'cancel'"/>
+                            <field name="mws_strategy" invisible="not mws_allow_split"
+                                   readonly="state == 'cancel'"/>
+                            <field name="mws_shipment_count" invisible="not mws_allow_split"/>
+                        </group>
+                        <group>
+                            <field name="mws_shipment_plan" nolabel="1" colspan="2"
+                                   invisible="not mws_allow_split"/>
+                        </group>
+                    </group>
+                    <div invisible="not mws_allow_split" class="mb-2">
+                        <button name="action_mws_compute_sourcing" type="object"
+                                string="Compute Split" class="btn-primary"
+                                invisible="state == 'cancel'"/>
+                        <button name="action_mws_reset_sourcing" type="object"
+                                string="Clear Split" class="btn-secondary ms-2"
+                                invisible="state != 'draft' and state != 'sent'"/>
+                    </div>
+                    <field name="mws_sourcing_ids" invisible="not mws_allow_split"
+                           readonly="state == 'cancel'">
+                        <list editable="bottom">
+                            <field name="order_line_id"
+                                   domain="[('order_id', '=', parent.id), ('display_type', '=', False)]"
+                                   options="{'no_create': True}"/>
+                            <field name="product_id" optional="hide"/>
+                            <field name="warehouse_id" options="{'no_create': True}"
+                                   readonly="procured_qty"/>
+                            <field name="product_uom_qty"/>
+                            <field name="product_uom_id" string="Unit" optional="show"/>
+                            <field name="free_qty" optional="show"/>
+                            <field name="procured_qty" optional="show"/>
+                            <field name="origin" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_order_line_mws_form" model="ir.ui.view">
+        <field name="name">sale.order.line.form.mws</field>
+        <field name="model">sale.order.line</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Warehouse Split">
+                <group>
+                    <group>
+                        <field name="product_id" readonly="1"/>
+                        <label for="product_uom_qty"/>
+                        <div class="o_row">
+                            <field name="product_uom_qty" readonly="1"/>
+                            <field name="product_uom_id" readonly="1"/>
+                        </div>
+                    </group>
+                    <group>
+                        <field name="warehouse_id" string="Default Warehouse" readonly="1"/>
+                    </group>
+                </group>
+                <field name="mws_sourcing_ids">
+                    <list editable="bottom">
+                        <field name="warehouse_id" options="{'no_create': True}" readonly="procured_qty"/>
+                        <field name="product_uom_qty"/>
+                        <field name="free_qty"/>
+                        <field name="procured_qty"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Save" special="save" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

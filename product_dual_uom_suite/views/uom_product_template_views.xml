@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_view_dim" model="ir.ui.view">
+        <field name="name">product.template.form.dimensional.uom</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_information']" position="after">
+                <page string="Units &amp; Dimensions" name="dimensional_uom">
+                    <group>
+                        <group string="Second Unit">
+                            <field name="dim_mode" widget="radio"/>
+                            <field name="dim_secondary_uom_id" invisible="dim_mode == 'none'"
+                                   required="dim_mode != 'none'" options="{'no_create': True}"/>
+                            <label for="dim_factor" invisible="dim_mode == 'none'"/>
+                            <div class="o_row" invisible="dim_mode == 'none'">
+                                <field name="dim_factor"/>
+                                <field name="dim_secondary_uom_id" readonly="1" nolabel="1"/>
+                                <span>per</span>
+                                <field name="uom_id" readonly="1" nolabel="1"/>
+                            </div>
+                            <field name="dim_price_basis" widget="radio" invisible="dim_mode == 'none'"/>
+                            <field name="dim_invoice_basis" widget="radio"
+                                   invisible="dim_mode not in ('catch_weight', 'dimensional')"/>
+                            <field name="dim_tolerance"
+                                   invisible="dim_mode not in ('catch_weight', 'dimensional')"/>
+                        </group>
+                        <group string="Dimensions" invisible="dim_mode != 'dimensional'">
+                            <field name="dim_shape" widget="radio"/>
+                            <field name="dim_thickness" invisible="dim_shape == 'bar'"/>
+                            <field name="dim_density" invisible="dim_shape == 'bar'"/>
+                            <field name="dim_linear_density" invisible="dim_shape != 'bar'"/>
+                            <field name="dim_default_length"/>
+                            <field name="dim_default_width" invisible="dim_shape == 'bar'"/>
+                            <field name="dim_kerf"/>
+                            <field name="dim_min_remnant_length"/>
+                            <field name="dim_min_remnant_width" invisible="dim_shape == 'bar'"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

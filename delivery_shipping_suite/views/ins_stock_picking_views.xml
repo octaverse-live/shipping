@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_insurance" model="ir.ui.view">
+        <field name="name">stock.picking.form.insurance</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            <field name="carrier_id" position="after">
+                <field name="insurance_policy_id" options="{'no_create': True}"
+                       readonly="state in ('done', 'cancel')"/>
+                <field name="is_insured" invisible="not insurance_policy_id"
+                       readonly="state in ('done', 'cancel')"/>
+                <field name="insurance_currency_id" invisible="1"/>
+                <field name="insured_value" invisible="not is_insured"/>
+                <field name="insurance_premium" invisible="not is_insured"/>
+            </field>
+            <div name="button_box" position="inside">
+                <button name="action_open_insurance_claims" type="object" class="oe_stat_button"
+                        icon="fa-shield" invisible="not is_insured or state != 'done'">
+                    <field name="insurance_claim_count" widget="statinfo" string="Claims"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

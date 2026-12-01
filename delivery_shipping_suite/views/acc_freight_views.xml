@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- settings -->
+    <record id="res_config_settings_view_form_freight" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.freight</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="shipping_setting_container" position="inside">
+                <setting id="ship_freight_accrual" company_dependent="1" string="Freight Cost Accounting"
+                         help="Book the carrier cost when the label is bought, and clear it with the carrier's invoice.">
+                    <field name="ship_accrual_enabled"/>
+                    <div class="content-group" invisible="not ship_accrual_enabled">
+                        <div class="mt16">
+                            <label for="ship_expense_account_id" class="o_light_label d-block"/>
+                            <field name="ship_expense_account_id" options="{'no_create': True}"/>
+                        </div>
+                        <div class="mt8">
+                            <label for="ship_accrual_account_id" class="o_light_label d-block"/>
+                            <field name="ship_accrual_account_id" options="{'no_create': True}"/>
+                        </div>
+                        <div class="mt8">
+                            <label for="ship_journal_id" class="o_light_label d-block"/>
+                            <field name="ship_journal_id" options="{'no_create': True}"/>
+                        </div>
+                    </div>
+                </setting>
+            </block>
+        </field>
+    </record>
+
+    <!-- delivery method -->
+    <record id="view_delivery_carrier_form_freight" model="ir.ui.view">
+        <field name="name">delivery.carrier.form.freight</field>
+        <field name="model">delivery.carrier</field>
+        <field name="inherit_id" ref="delivery.view_delivery_carrier_form"/>
+        <field name="arch" type="xml">
+            <field name="delivery_type" position="after">
+                <field name="ship_vendor_id"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- transfer -->
+    <record id="view_picking_form_freight" model="ir.ui.view">
+        <field name="name">stock.picking.form.freight</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            <group name="carrier_data" position="after">
+                <group name="freight_costs" string="Freight Costs" invisible="not carrier_id or picking_type_code != 'outgoing'">
+                    <field name="ship_currency_id" invisible="1"/>
+                    <field name="ship_cost_state"/>
+                    <field name="ship_cost_actual"/>
+                    <field name="ship_cost_billed" invisible="ship_cost_state != 'billed'"/>
+                    <field name="ship_charged"/>
+                    <field name="ship_margin" decoration-danger="ship_margin &lt; 0" decoration-success="ship_margin &gt; 0"/>
+                    <field name="ship_accrual_move_id" invisible="not ship_accrual_move_id"/>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <!-- carrier invoices -->
+    <record id="view_delivery_carrier_bill_form" model="ir.ui.view">
+        <field name="name">delivery.carrier.bill.form</field>
+        <field name="model">delivery.carrier.bill</field>
+        <field name="arch" type="xml">
+            <form string="Carrier Invoice">
+                <header>
+                    <button name="action_match" type="object" string="Match Transfers" invisible="state == 'billed'"/>
+                    <button name="action_create_bill" type="object" string="Create Vendor Bill" class="btn-primary"
+                            invisible="state == 'billed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_move" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not move_id" string="Vendor Bill"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. UPS-INV-55021"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state == 'billed'"/>
+                            <field name="carrier_id" readonly="state == 'billed'"/>
+                            <field name="date" readonly="state == 'billed'"/>
+                            <field name="move_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_billed"/>
+                            <field name="amount_accrued"/>
+                            <field name="amount_variance" decoration-danger="amount_variance &gt; 0"/>
+                            <field name="matched_count" string="Matched Lines"/>
+                            <field name="unmatched_count" string="Lines Not Found"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'billed'">
+                        <list editable="bottom" decoration-warning="match_state != 'matched'">
+                            <field name="tracking_ref"/>
+                            <field name="description" optional="show"/>
+                            <field name="ship_date" optional="hide"/>
+                            <field name="picking_id" options="{'no_create': True}"/>
+                            <field name="amount_expected"/>
+                            <field name="amount"/>
+                            <field name="variance" decoration-danger="variance &gt; 0"/>
+                            <field name="match_state" widget="badge" decoration-success="match_state == 'matched'"
+                                   decoration-warning="match_state != 'matched'"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_delivery_carrier_bill_list" model="ir.ui.view">
+        <field name="name">delivery.carrier.bill.list</field>
+        <field name="model">delivery.carrier.bill</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="amount_billed" sum="Total"/>
+                <field name="amount_variance" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'billed'" decoration-info="state == 'matched'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_delivery_carrier_bill" model="ir.actions.act_window">
+        <field name="name">Carrier Invoices</field>
+        <field name="res_model">delivery.carrier.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Import a carrier invoice</p>
+            <p>Upload the carrier's CSV, match each tracking number to its delivery, and create the vendor bill with the differences explained.</p>
+        </field>
+    </record>
+
+    <record id="view_delivery_carrier_bill_import_form" model="ir.ui.view">
+        <field name="name">delivery.carrier.bill.import.form</field>
+        <field name="model">delivery.carrier.bill.import</field>
+        <field name="arch" type="xml">
+            <form string="Import Carrier Invoice">
+                <group>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="carrier_id"/>
+                        <field name="name"/>
+                        <field name="date"/>
+                    </group>
+                    <group>
+                        <field name="file" filename="filename"/>
+                        <field name="filename" invisible="1"/>
+                        <div colspan="2" class="text-muted">
+                            CSV with a tracking number column and an amount column.
+                            Optional: date and description.
+                        </div>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import and Match" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_delivery_carrier_bill_import" model="ir.actions.act_window">
+        <field name="name">Import Carrier Invoice</field>
+        <field name="res_model">delivery.carrier.bill.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- analysis -->
+    <record id="view_delivery_shipping_report_pivot" model="ir.ui.view">
+        <field name="name">delivery.shipping.report.pivot</field>
+        <field name="model">delivery.shipping.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Shipping Costs" sample="1">
+                <field name="carrier_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="charged" type="measure"/>
+                <field name="cost" type="measure"/>
+                <field name="margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_delivery_shipping_report_graph" model="ir.ui.view">
+        <field name="name">delivery.shipping.report.graph</field>
+        <field name="model">delivery.shipping.report</field>
+        <field name="arch" type="xml">
+            <graph string="Shipping Costs" type="bar" sample="1">
+                <field name="carrier_id"/>
+                <field name="margin" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_delivery_shipping_report_list" model="ir.ui.view">
+        <field name="name">delivery.shipping.report.list</field>
+        <field name="model">delivery.shipping.report</field>
+        <field name="arch" type="xml">
+            <list string="Shipping Costs">
+                <field name="date"/>
+                <field name="picking_id"/>
+                <field name="partner_id"/>
+                <field name="carrier_id"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="shipping_payer" optional="hide"/>
+                <field name="charged" sum="Total"/>
+                <field name="cost" sum="Total"/>
+                <field name="billed" sum="Total" optional="show"/>
+                <field name="margin" sum="Total" decoration-danger="margin &lt; 0"/>
+                <field name="cost_state" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_delivery_shipping_report_search" model="ir.ui.view">
+        <field name="name">delivery.shipping.report.search</field>
+        <field name="model">delivery.shipping.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="carrier_id"/>
+                <field name="partner_id"/>
+                <field name="warehouse_id"/>
+                <filter name="loss" string="Shipped at a loss" domain="[('margin', '&lt;', 0)]"/>
+                <filter name="not_billed" string="Not billed yet" domain="[('cost_state', 'in', ('known', 'accrued'))]"/>
+                <filter name="date" string="Shipped On" date="date"/>
+                <group>
+                    <filter name="group_carrier" string="Delivery Method" context="{'group_by': 'carrier_id'}"/>
+                    <filter name="group_warehouse" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_delivery_shipping_report" model="ir.actions.act_window">
+        <field name="name">Shipping Costs</field>
+        <field name="res_model">delivery.shipping.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+
+    <menuitem id="menu_delivery_carrier_bill_root" name="Carrier Invoices" parent="stock.menu_delivery" sequence="10"/>
+    <menuitem id="menu_delivery_carrier_bill" action="action_delivery_carrier_bill"
+              parent="menu_delivery_carrier_bill_root" sequence="1"/>
+    <menuitem id="menu_delivery_carrier_bill_import" action="action_delivery_carrier_bill_import"
+              parent="menu_delivery_carrier_bill_root" sequence="2"/>
+    <menuitem id="menu_delivery_shipping_report" action="action_delivery_shipping_report"
+              parent="stock.menu_warehouse_report" sequence="60"/>
+</odoo>

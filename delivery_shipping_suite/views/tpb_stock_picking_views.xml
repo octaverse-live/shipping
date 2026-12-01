@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_shipping_billing" model="ir.ui.view">
+        <field name="name">stock.picking.form.shipping.billing</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            <field name="carrier_id" position="after">
+                <field name="shipping_payer" readonly="state in ('done', 'cancel')"/>
+                <field name="shipping_billing_account_id" invisible="shipping_payer == 'sender'"
+                       readonly="state in ('done', 'cancel')"/>
+            </field>
+        </field>
+    </record>
+</odoo>

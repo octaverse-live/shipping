@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_dim" model="ir.ui.view">
+        <field name="name">purchase.order.form.dimensional</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="dim_show_columns" invisible="1"/>
+            </field>
+            <xpath expr="//field[@name='order_line']/list//field[@name='product_qty']" position="after">
+                <field name="dim_mode" column_invisible="1"/>
+                <field name="dim_secondary_qty" column_invisible="not parent.dim_show_columns" optional="show" invisible="dim_mode == 'none'"/>
+                <field name="dim_secondary_uom_id" column_invisible="not parent.dim_show_columns" optional="show" invisible="dim_mode == 'none'"/>
+                <field name="dim_secondary_received" column_invisible="not parent.dim_show_columns" optional="hide" invisible="dim_mode == 'none'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

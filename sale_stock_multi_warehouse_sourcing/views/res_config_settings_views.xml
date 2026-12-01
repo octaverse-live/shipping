@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_mws" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.mws</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="warehouse_setting_container" position="inside">
+                <setting id="mws_sourcing" company_dependent="1"
+                         string="Multi-Warehouse Order Sourcing"
+                         help="Ship one sales order from several warehouses.">
+                    <field name="mws_enabled"/>
+                    <div class="content-group" invisible="not mws_enabled">
+                        <div class="mt16">
+                            <label for="mws_strategy" class="o_light_label d-block"/>
+                            <field name="mws_strategy" class="w-100"/>
+                        </div>
+                        <div class="mt8">
+                            <label for="mws_min_split_amount" class="o_light_label d-block"/>
+                            <field name="mws_min_split_amount"/>
+                        </div>
+                        <div class="mt8">
+                            <field name="mws_notify_customer" class="oe_inline"/>
+                            <label for="mws_notify_customer" class="o_light_label"/>
+                        </div>
+                    </div>
+                </setting>
+            </block>
+        </field>
+    </record>
+</odoo>

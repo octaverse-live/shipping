@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_sourcing_salesman,sale.order.line.sourcing salesman,sale.order.line.sourcing,sales_team.group_sale_salesman,crud,
+access_sourcing_stock_user,sale.order.line.sourcing stock user,sale.order.line.sourcing,stock.group_stock_user,ru,

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sourcing_analysis_pivot" model="ir.ui.view">
+        <field name="name">sale.order.line.sourcing.pivot</field>
+        <field name="model">sale.order.line.sourcing</field>
+        <field name="arch" type="xml">
+            <pivot string="Warehouse Sourcing" sample="1">
+                <field name="warehouse_id" type="row"/>
+                <field name="date_order" interval="month" type="col"/>
+                <field name="product_uom_qty" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_sourcing_analysis_graph" model="ir.ui.view">
+        <field name="name">sale.order.line.sourcing.graph</field>
+        <field name="model">sale.order.line.sourcing</field>
+        <field name="arch" type="xml">
+            <graph string="Warehouse Sourcing" type="bar" sample="1">
+                <field name="warehouse_id"/>
+                <field name="value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_sourcing_analysis_list" model="ir.ui.view">
+        <field name="name">sale.order.line.sourcing.list</field>
+        <field name="model">sale.order.line.sourcing</field>
+        <field name="arch" type="xml">
+            <list string="Warehouse Sourcing" create="0">
+                <field name="date_order"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <field name="product_uom_qty" sum="Total"/>
+                <field name="value" sum="Total"/>
+                <field name="is_main_warehouse" optional="show"/>
+                <field name="origin" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_sourcing_analysis_search" model="ir.ui.view">
+        <field name="name">sale.order.line.sourcing.search</field>
+        <field name="model">sale.order.line.sourcing</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <field name="partner_id"/>
+                <filter name="confirmed" string="Confirmed Orders" domain="[('order_state', '=', 'sale')]"/>
+                <filter name="helper" string="Shipped by Another Warehouse" domain="[('is_main_warehouse', '=', False)]"/>
+                <filter name="date" string="Order Date" date="date_order"/>
+                <group>
+                    <filter name="group_wh" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_sourcing_analysis" model="ir.actions.act_window">
+        <field name="name">Warehouse Sourcing</field>
+        <field name="res_model">sale.order.line.sourcing</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{'search_default_confirmed': 1}</field>
+    </record>
+
+    <record id="view_split_orders_pivot" model="ir.ui.view">
+        <field name="name">sale.order.pivot.mws</field>
+        <field name="model">sale.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot string="Shipments per Order" sample="1">
+                <field name="mws_shipment_count" type="row"/>
+                <field name="date_order" interval="month" type="col"/>
+                <field name="amount_untaxed" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_split_orders_analysis" model="ir.actions.act_window">
+        <field name="name">Shipments per Order</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">pivot,list,form</field>
+        <field name="view_id" ref="view_split_orders_pivot"/>
+        <field name="domain">[('state', '=', 'sale'), ('mws_allow_split', '=', True)]</field>
+    </record>
+
+    <menuitem id="menu_sourcing_analysis" action="action_sourcing_analysis"
+              parent="sale.menu_sale_report" sequence="40"/>
+    <menuitem id="menu_split_orders_analysis" action="action_split_orders_analysis"
+              parent="sale.menu_sale_report" sequence="41"/>
+</odoo>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_mws" inherit_id="sale.report_saleorder_document">
+        <xpath expr="//div[@name='so_total_summary']" position="after">
+            <div t-if="doc.company_id.mws_notify_customer and doc.mws_allow_split and doc.mws_shipment_count &gt; 1"
+                 name="mws_shipment_plan" class="mt-3">
+                <strong>Delivery in <t t-out="doc.mws_shipment_count"/> shipments</strong>
+                <p class="mb-0" t-foreach="doc.mws_shipment_plan.split('\n')[1:]" t-as="plan_line" t-out="plan_line"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

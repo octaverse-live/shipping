@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_cutting_order_form" model="ir.ui.view">
+        <field name="name">stock.cutting.order.form</field>
+        <field name="model">stock.cutting.order</field>
+        <field name="arch" type="xml">
+            <form string="Cutting Order">
+                <header>
+                    <button name="action_suggest_source" type="object" string="Find Best Piece"
+                            invisible="state != 'draft'"/>
+                    <button name="action_plan" type="object" string="Plan Cuts" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Cut and Update Stock" class="btn-primary"
+                            invisible="state != 'planned'"/>
+                    <button name="action_reset" type="object" string="Back to Draft"
+                            invisible="state not in ('planned', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,planned,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="location_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="source_lot_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   context="{'dim_show_size': True}"/>
+                            <field name="dim_shape" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="source_length"/>
+                            <field name="source_width" invisible="dim_shape == 'bar'"/>
+                            <label for="source_qty"/>
+                            <div class="o_row">
+                                <field name="source_qty"/>
+                                <field name="uom_id" nolabel="1"/>
+                            </div>
+                            <field name="kerf" readonly="state != 'draft'"/>
+                            <field name="yield_percent" invisible="state == 'draft'" widget="percentage_raw"/>
+                            <field name="scrap_qty" invisible="state == 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pieces to Cut" name="cuts">
+                            <field name="cut_line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="length"/>
+                                    <field name="width" column_invisible="parent.dim_shape == 'bar'"/>
+                                    <field name="quantity"/>
+                                    <field name="reference"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Result" name="result" invisible="not output_ids">
+                            <field name="output_ids" readonly="1">
+                                <list decoration-success="kind == 'piece'" decoration-info="kind == 'remnant'"
+                                      decoration-muted="kind == 'scrap'">
+                                    <field name="kind" widget="badge"/>
+                                    <field name="length"/>
+                                    <field name="width"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="lot_name"/>
+                                    <field name="lot_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_stock_cutting_order_list" model="ir.ui.view">
+        <field name="name">stock.cutting.order.list</field>
+        <field name="model">stock.cutting.order</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="source_lot_id"/>
+                <field name="yield_percent" widget="percentage_raw" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-info="state == 'planned'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_stock_cutting_order" model="ir.actions.act_window">
+        <field name="name">Cutting Orders</field>
+        <field name="res_model">stock.cutting.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Plan your first cut</p>
+            <p>List the pieces you need; Odoo picks the best sheet or offcut, keeps usable offcuts in stock and scraps the rest.</p>
+        </field>
+    </record>
+    <record id="action_stock_remnant_lots" model="ir.actions.act_window">
+        <field name="name">Offcuts</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_remnant', '=', True)]</field>
+        <field name="context">{'search_default_group_by_product': 1}</field>
+    </record>
+    <menuitem id="menu_stock_cutting_order" action="action_stock_cutting_order"
+              parent="stock.menu_stock_warehouse_mgmt" sequence="40"/>
+    <menuitem id="menu_stock_remnant_lots" action="action_stock_remnant_lots"
+              parent="stock.menu_stock_inventory_control" sequence="40"/>
+</odoo>

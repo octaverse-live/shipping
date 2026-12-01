@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_delivery_billing_account_list" model="ir.ui.view">
+        <field name="name">delivery.billing.account.list</field>
+        <field name="model">delivery.billing.account</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="partner_id"/>
+                <field name="carrier_name"/>
+                <field name="account_number"/>
+                <field name="postal_code"/>
+                <field name="country_id"/>
+                <field name="carrier_ids" widget="many2many_tags" optional="show"/>
+                <field name="is_default"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_delivery_billing_account" model="ir.actions.act_window">
+        <field name="name">Carrier Billing Accounts</field>
+        <field name="res_model">delivery.billing.account</field>
+        <field name="view_mode">list</field>
+    </record>
+    <menuitem id="menu_delivery_billing_account" action="action_delivery_billing_account"
+              parent="stock.menu_delivery" sequence="7"/>
+</odoo>
