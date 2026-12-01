@@ -30,14 +30,7 @@
         "views/acc_freight_views.xml",
     ],
     "images": [
-        "static/description/banner.png",
-        "static/description/main_screenshot.png",
-        "static/description/screenshot_1.png",
-        "static/description/screenshot_2.png",
-        "static/description/screenshot_3.png",
-        "static/description/screenshot_4.png",
-        "static/description/screenshot_5.png",
-        "static/description/screenshot_6.png",
+        "static/description/banner.png"
     ],
     "installable": True,
     "application": True,

@@ -14,10 +14,7 @@
     ],
     "data": [],
     "images": [
-        "static/description/banner.png",
-        "static/description/main_screenshot.png",
-        "static/description/screenshot_1.png",
-        "static/description/screenshot_2.png",
+        "static/description/banner.png"
     ],
     "installable": True,
     "auto_install": True,
